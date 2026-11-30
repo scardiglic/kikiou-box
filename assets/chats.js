@@ -29,6 +29,41 @@ const EXPRESSIONS = [
   { nom: "Fatigué",   robe: "#d4dce4", yeux: "fermes",      bouche: "plat",    extra: "larme" },
   { nom: "Fier",      robe: "#d4f0d8", yeux: "heureux",     bouche: "sourire", extra: "" },
   { nom: "Chapeau",   robe: "#ffe0d0", yeux: "ouverts",     bouche: "w",       extra: "chapeau" },
+  // --- Édition Noël 2026 ---
+  { nom: "Père Noël",   robe: "#e04b4b", yeux: "heureux",     bouche: "sourire", extra: "bonnet" },
+  { nom: "Noël",        robe: "#c62828", yeux: "ouverts",     bouche: "sourire", extra: "bonnet" },
+  { nom: "Flocon",      robe: "#e8f4ff", yeux: "etoiles",     bouche: "o",       extra: "flocon" },
+  { nom: "Neige",       robe: "#f4faff", yeux: "heureux",     bouche: "sourire", extra: "flocon" },
+  { nom: "Cadeau",      robe: "#2e9e5b", yeux: "heureux",     bouche: "sourire", extra: "cadeau" },
+  { nom: "Sapin",       robe: "#1f7a45", yeux: "ouverts",     bouche: "w",       extra: "sapin" },
+  { nom: "Réveillon",   robe: "#8b2f4a", yeux: "coeurs",      bouche: "langue",  extra: "bonnet" },
+  { nom: "Lutin",       robe: "#3a8f5f", yeux: "ecarquilles", bouche: "sourire", extra: "bonnet" },
+  // --- Spécial Noël 2026 (série 2) ---
+  { nom: "Bûche",        robe: "#b06a2c", yeux: "heureux",     bouche: "sourire", extra: "bougie" },
+  { nom: "Guirlande",    robe: "#d94f70", yeux: "etoiles",     bouche: "sourire", extra: "guirlande" },
+  { nom: "Clochette",    robe: "#ffd700", yeux: "heureux",     bouche: "o",       extra: "clochette" },
+  { nom: "Chocolat",     robe: "#5a3a24", yeux: "fermes",      bouche: "langue",  extra: "tasse" },
+  { nom: "Traîneau",     robe: "#4a6b8a", yeux: "ouverts",     bouche: "sourire", extra: "traineau" },
+  { nom: "Bonhomme",     robe: "#f4faff", yeux: "ouverts",     bouche: "w",       extra: "echarpe" },
+  { nom: "Étoile",       robe: "#ffe066", yeux: "etoiles",     bouche: "sourire", extra: "etoile" },
+  { nom: "Festin",       robe: "#ffe8d6", yeux: "heureux",     bouche: "langue",  extra: "festin" },
+  { nom: "Houx",         robe: "#2e7d32", yeux: "ouverts",     bouche: "sourire", extra: "houx" },
+  { nom: "Casse-Noix",   robe: "#e8c9a0", yeux: "faches",      bouche: "crocs",   extra: "chapeau" },
+  { nom: "Mère Noël",    robe: "#e04b4b", yeux: "heureux",     bouche: "sourire", extra: "echarpe" },
+  { nom: "Renne",        robe: "#8b6b4a", yeux: "ouverts",     bouche: "w",       extra: "bois" },
+  { nom: "Cheminée",     robe: "#5a4a42", yeux: "fermes",      bouche: "sourire", extra: "fumee" },
+  { nom: "Boule",        robe: "#4dabf7", yeux: "ouverts",     bouche: "o",       extra: "boule" },
+  { nom: "Pain d'épice", robe: "#c98a4b", yeux: "heureux",     bouche: "sourire", extra: "boutons" },
+  { nom: "Igloo",        robe: "#e8f4ff", yeux: "ouverts",     bouche: "plat",    extra: "flocon" },
+  { nom: "Marshmallow",  robe: "#fffaf0", yeux: "heureux",     bouche: "sourire", extra: "tasse" },
+  { nom: "Grelots",      robe: "#ffd700", yeux: "heureux",     bouche: "sourire", extra: "clochette" },
+  { nom: "Blizzard",     robe: "#cfe6f7", yeux: "ecarquilles", bouche: "o",       extra: "flocon" },
+  { nom: "Père Fouettard", robe: "#6b2d3a", yeux: "faches",    bouche: "fronce",  extra: "chapeau" },
+  { nom: "Bougie",       robe: "#6b5a8a", yeux: "fermes",      bouche: "sourire", extra: "bougie" },
+  { nom: "Emballage",    robe: "#e04b4b", yeux: "ouverts",     bouche: "sourire", extra: "cadeau" },
+  { nom: "Sapin doré",   robe: "#1f7a45", yeux: "etoiles",     bouche: "sourire", extra: "sapin" },
+  { nom: "Nuit étoilée", robe: "#2a2a4a", yeux: "etoiles",     bouche: "w",       extra: "etoile" },
+  { nom: "Nouvel An",    robe: "#c9a227", yeux: "heureux",     bouche: "sourire", extra: "guirlande" },
 ];
 
 function ombrir(hex, f) {
@@ -43,6 +78,63 @@ function estSombre(hex) {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   return (r * 0.299 + g * 0.587 + b * 0.114) < 128;
+}
+
+// Luminance relative (WCAG) — sert a mesurer la visibilite d'un decor sur la robe.
+function luminance(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [((n >> 16) & 255), ((n >> 8) & 255), (n & 255)].map(function (v) {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+// Ratio de contraste WCAG entre deux couleurs (1 = identiques, 21 = noir/blanc).
+function ratioContraste(a, b) {
+  const la = luminance(a), lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+// Choisit, parmi des variantes, celle qui se detache le mieux de la robe.
+// Les decors a couleur fixe (sapin vert, boule bleue...) devenaient invisibles
+// sur une robe de teinte proche : cette fonction garantit un contraste minimum.
+// Si aucune variante n'atteint le seuil, on en FABRIQUE une (eclaircie ou
+// assombrie) plutot que de se rabattre sur la moins pire.
+function visibleSur(robe, variantes, minimum) {
+  const seuil = minimum || 2.5;
+  let meilleure = variantes[0], meilleurRatio = -1;
+  for (const v of variantes) {
+    const r = ratioContraste(v, robe);
+    if (r >= seuil) return v;              // la premiere qui suffit
+    if (r > meilleurRatio) { meilleurRatio = r; meilleure = v; }
+  }
+  // Aucune ne convient : eclaircir ou assombrir la meilleure candidate.
+  let c = meilleure;
+  for (let i = 0; i < 8; i++) {
+    const clair = eclaircir(c, 1.35);
+    const fonce = ombrir(c, 0.72);
+    if (ratioContraste(clair, robe) >= seuil) return clair;
+    if (ratioContraste(fonce, robe) >= seuil) return fonce;
+    c = ratioContraste(clair, robe) > ratioContraste(fonce, robe) ? clair : fonce;
+  }
+  return c;
+}
+
+function eclaircir(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+  const g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+  const b = Math.min(255, Math.round((n & 255) * f));
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+// Variantes claires / moyennes / foncees d'un decor, selon la robe.
+// Renvoie une couleur de trait ET de remplissage qui tranchent sur la robe.
+function tons(robe, clair, moyen, fonce) {
+  const c = visibleSur(robe, [clair, moyen, fonce]);
+  const f = visibleSur(robe, [fonce, moyen, clair]);
+  return { trait: c, fond: f };
 }
 
 // viewBox 140 x 145
@@ -193,9 +285,11 @@ function dessinerChat(e) {
     s += '<circle cx="88" cy="44" r="2.5" fill="#51cf66"/>';
   }
   if (e.extra === "chapeau") {
-    s += '<ellipse cx="70" cy="44" rx="41" ry="8" fill="#3a3a4a"/>';
-    s += '<path d="M48 44 q0 -31 22 -31 q22 0 22 31z" fill="#4a4a5a"/>';
-    s += '<rect x="48" y="36" width="44" height="7" fill="#ff6b35"/>';
+    const feutre = visibleSur(robe, ["#3a3a4a", "#4a4a5a", "#d8d8e0"], 2.2);
+    const feutreF = visibleSur(robe, ["#4a4a5a", "#5a5a6a", "#ffffff"], 2.2);
+    s += '<ellipse cx="70" cy="44" rx="41" ry="8" fill="' + feutre + '"/>';
+    s += '<path d="M48 44 q0 -31 22 -31 q22 0 22 31z" fill="' + feutreF + '"/>';
+    s += '<rect x="48" y="36" width="44" height="7" fill="' + visibleSur(robe, ["#ff6b35", "#ffd700", "#ffffff"], 2.2) + '"/>';
   }
   if (e.extra === "bandeau") {
     s += '<path d="M27 64 q43 -13 86 0 l0 9 q-43 -13 -86 0z" fill="#2a2a35"/>';
@@ -216,6 +310,176 @@ function dessinerChat(e) {
   if (e.extra === "rougeur") {
     s += '<ellipse cx="33" cy="86" rx="14" ry="9" fill="#ff6b8a" opacity=".32"/>';
     s += '<ellipse cx="107" cy="86" rx="14" ry="9" fill="#ff6b8a" opacity=".32"/>';
+  }
+
+  // --- Édition Noël 2026 ---
+  if (e.extra === "bonnet") {
+    // Bonnet de père Noël : dôme rouge + bandeau blanc + pompon.
+    // Le rouge est adapte si la robe est rouge (sinon le bonnet disparait).
+    const rouge = visibleSur(robe, ["#d32f2f", "#8b0000", "#ff6b6b"], 2.2);
+    const bande = visibleSur(rouge, ["#ffffff", "#fff4e6", "#2a2a35"], 2.2);
+    s += '<path d="M28 48 q0 -44 42 -44 q42 0 42 44z" fill="' + rouge + '"/>';
+    s += '<path d="M28 48 q42 -12 84 0 l0 -9 q-42 -12 -84 0z" fill="' + bande + '"/>';
+    s += '<circle cx="112" cy="6" r="11" fill="' + bande + '"/>';
+    s += '<path d="M40 22 q30 -14 60 0" stroke="' + bande + '" stroke-width="3" fill="none" opacity=".55"/>';
+  }
+  if (e.extra === "flocon") {
+    // Flocon de neige : 3 axes croisés. Bleu clair, assombri si la robe est claire.
+    const flC = visibleSur(robe, ["#8ecdf5", "#2c7fb8", "#0b3d5c"], 2.2);
+    const fl = (cx, cy, r) =>
+      '<g stroke="' + flC + '" stroke-width="2.6" stroke-linecap="round" opacity=".95">' +
+      '<path d="M' + cx + ' ' + (cy - r) + ' V' + (cy + r) + '"/>' +
+      '<path d="M' + (cx - r * 0.87) + ' ' + (cy - r * 0.5) + ' L' + (cx + r * 0.87) + ' ' + (cy + r * 0.5) + '"/>' +
+      '<path d="M' + (cx + r * 0.87) + ' ' + (cy - r * 0.5) + ' L' + (cx - r * 0.87) + ' ' + (cy + r * 0.5) + '"/>' +
+      '</g>';
+    s += fl(26, 32, 11);
+    s += fl(114, 30, 9);
+  }
+  if (e.extra === "cadeau") {
+    // Petit paquet cadeau tenu sur le côté. Rouge adapte + ruban dore.
+    const rouge = visibleSur(robe, ["#e04b4b", "#8b0000", "#ff7b7b"], 2.2);
+    const ruban = visibleSur(rouge, ["#ffd700", "#fff4e6"], 2.0);
+    s += '<rect x="99" y="103" width="30" height="26" rx="3" fill="' + rouge + '"/>';
+    s += '<rect x="110" y="103" width="8" height="26" fill="' + ruban + '"/>';
+    s += '<rect x="99" y="113" width="30" height="7" fill="' + ruban + '"/>';
+    s += '<path d="M114 103 q-9 -11 -2 -13 q5 -1 2 13z" fill="' + ruban + '"/>';
+    s += '<path d="M114 103 q9 -11 2 -13 q-5 -1 -2 13z" fill="' + ruban + '"/>';
+  }
+  if (e.extra === "sapin") {
+    // Sapin miniature : vert adapte (invisible sur une robe verte sinon).
+    const v1 = visibleSur(robe, ["#2e7d32", "#0b3d1c", "#7ed957"], 2.2);
+    const v2 = visibleSur(robe, ["#388e3c", "#124a24", "#9be36b"], 2.2);
+    const v3 = visibleSur(robe, ["#43a047", "#1b5e20", "#b4f08a"], 2.2);
+    const etoileC = visibleSur(robe, ["#ffd700", "#fff4e6"], 2.0);
+    const bouleC = visibleSur(robe, ["#e04b4b", "#ffffff"], 2.0);
+    const tronc = visibleSur(robe, ["#8b5a2b", "#d8b48a", "#3a2a1a"], 2.2);
+    s += '<rect x="116" y="126" width="8" height="7" fill="' + tronc + '"/>';
+    s += '<path d="M120 96 l13 17 h-26z" fill="' + v1 + '"/>';
+    s += '<path d="M120 107 l15 19 h-30z" fill="' + v2 + '"/>';
+    s += '<path d="M120 118 l17 21 h-34z" fill="' + v3 + '"/>';
+    s += '<circle cx="120" cy="94" r="3.4" fill="' + etoileC + '"/>';
+    s += '<circle cx="112" cy="114" r="2.2" fill="' + bouleC + '"/>';
+    s += '<circle cx="128" cy="120" r="2.2" fill="' + bouleC + '"/>';
+  }
+  if (e.extra === "bougie") {
+    // Bougie allumée : corps + flamme + halo. Corps et flamme adaptes a la robe.
+    const corps = visibleSur(robe, ["#fff4e6", "#c9b8a0", "#2a2a35"], 2.2);
+    const flamme = visibleSur(robe, ["#ff9f43", "#d62828", "#ffe066"], 2.2);
+    s += '<rect x="106" y="106" width="13" height="26" rx="2" fill="' + corps + '"/>';
+    s += '<rect x="106" y="106" width="13" height="5" fill="' + visibleSur(robe, ["#e8dcc8", "#8b5a3c", "#2a2a35", "#ffffff"], 2.2) + '"/>';
+    s += '<ellipse cx="112.5" cy="99" rx="5" ry="9" fill="' + flamme + '"/>';
+    s += '<ellipse cx="112.5" cy="101" rx="2.6" ry="5" fill="' + visibleSur(flamme, ["#ffe066", "#fff4e6", "#2a2a35"], 2.2) + '"/>';
+    s += '<ellipse cx="112.5" cy="97" rx="10" ry="14" fill="' + flamme + '" opacity=".22"/>';
+  }
+  if (e.extra === "guirlande") {
+    // Guirlande d'ampoules : couleurs choisies pour trancher sur la robe.
+    const fil = visibleSur(robe, ["#2e7d32", "#0b3d1c", "#d8d8e0"], 2.0);
+    s += '<path d="M24 34 q46 22 92 0" stroke="' + fil + '" stroke-width="2.6" fill="none"/>';
+    const palettes = [
+      ["#ff4d6d", "#8b0000", "#ff9eb5"],
+      ["#ffd700", "#8b6b00", "#fff4e6"],
+      ["#4dabf7", "#0b3d5c", "#a8d8ff"],
+      ["#51cf66", "#0b3d1c", "#b4f08a"],
+    ];
+    const pos = [[38, 40], [57, 46], [76, 46], [95, 40]];
+    pos.forEach((p, i) => {
+      const c = visibleSur(robe, palettes[i], 2.2);
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.6" fill="' + c + '"/>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7.5" fill="' + c + '" opacity=".25"/>';
+    });
+  }
+  if (e.extra === "clochette") {
+    // Clochette dorée : or adapte (devient cuivre si la robe est jaune).
+    const or = visibleSur(robe, ["#ffd700", "#b8860b", "#8b6b00"], 2.2);
+    const orF = visibleSur(robe, ["#d4a017", "#6b4f00", "#ffe066"], 2.0);
+    s += '<path d="M104 96 q0 -16 10 -16 q10 0 10 16 q0 4 4 6 h-28 q4 -2 4 -6z" fill="' + or + '" stroke="' + orF + '" stroke-width="1.6"/>';
+    s += '<circle cx="114" cy="105" r="3" fill="' + orF + '"/>';
+    s += '<rect x="111" y="76" width="6" height="5" rx="1.5" fill="' + orF + '"/>';
+  }
+  if (e.extra === "tasse") {
+    // Tasse fumante : blanche, grise si la robe est claire.
+    const tasse = visibleSur(robe, ["#ffffff", "#b8b8c4", "#2a2a35"], 2.2);
+    s += '<path d="M100 110 h26 v16 q0 6 -6 6 h-14 q-6 0 -6 -6z" fill="' + tasse + '"/>';
+    s += '<path d="M126 114 q8 0 8 6 q0 6 -8 6" stroke="' + tasse + '" stroke-width="3" fill="none"/>';
+    s += '<ellipse cx="113" cy="110" rx="13" ry="3.4" fill="' + visibleSur(robe, ["#8b5a3c", "#3a2a1a", "#ffffff"], 2.2) + '"/>';
+    const vapeur = visibleSur(robe, ["#d8d8e0", "#6e7681", "#ffffff"], 2.0);
+    s += '<path d="M108 104 q-3 -6 1 -9 M118 104 q3 -6 -1 -9" stroke="' + vapeur + '" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>';
+  }
+  if (e.extra === "traineau") {
+    // Traîneau : rouge adapte + patins bruns.
+    const rouge = visibleSur(robe, ["#c62828", "#7a0f0f", "#ff7b7b"], 2.2);
+    const rougeF = visibleSur(robe, ["#a01f1f", "#ffffff", "#ffd700", "#2a2a35"], 2.2);
+    const patin = visibleSur(robe, ["#8b5a2b", "#3a2a1a", "#d8b48a"], 2.0);
+    s += '<path d="M96 116 h34 v12 h-34z" fill="' + rouge + '"/>';
+    s += '<path d="M96 128 q0 7 8 7 h30" stroke="' + patin + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M102 116 v-9 h22 v9" fill="' + rougeF + '"/>';
+    s += '<path d="M100 109 q16 -11 28 0" stroke="' + visibleSur(rouge, ["#ffd700", "#fff4e6"], 1.8) + '" stroke-width="2.4" fill="none"/>';
+  }
+  if (e.extra === "echarpe") {
+    // Écharpe rayée : rouge adapte + rayures qui tranchent dessus.
+    const ech = visibleSur(robe, ["#e04b4b", "#7a0f0f", "#ff9eb5"], 2.2);
+    const ray = visibleSur(ech, ["#ffffff", "#fff4e6", "#2a2a35"], 2.2);
+    s += '<path d="M42 110 q28 11 56 0 l0 11 q-28 11 -56 0z" fill="' + ech + '"/>';
+    s += '<rect x="52" y="113" width="7" height="7" fill="' + ray + '" opacity=".9"/>';
+    s += '<rect x="72" y="116" width="7" height="7" fill="' + ray + '" opacity=".9"/>';
+    s += '<path d="M96 118 q7 12 2 22 l-9 -2 q4 -10 0 -18z" fill="' + ech + '"/>';
+  }
+  if (e.extra === "etoile") {
+    // Grande étoile scintillante : jaune adapte (cuivre/orange si robe jaune).
+    const or = visibleSur(robe, ["#ffd700", "#b8860b", "#8b6b00"], 2.2);
+    const orB = visibleSur(robe, ["#e6b800", "#6b4f00", "#fff4e6"], 2.0);
+    const et = (cx, cy, r) => {
+      let p = "";
+      for (let i = 0; i < 5; i++) {
+        const a1 = -Math.PI / 2 + i * 2 * Math.PI / 5;
+        const a2 = a1 + Math.PI / 5;
+        p += (i === 0 ? "M" : "L") + (cx + r * Math.cos(a1)).toFixed(1) + " " + (cy + r * Math.sin(a1)).toFixed(1);
+        p += " L" + (cx + r * 0.45 * Math.cos(a2)).toFixed(1) + " " + (cy + r * 0.45 * Math.sin(a2)).toFixed(1);
+      }
+      return p + "Z";
+    };
+    s += '<path d="' + et(114, 30, 15) + '" fill="' + or + '" stroke="' + orB + '" stroke-width="1.4"/>';
+    s += '<path d="' + et(24, 40, 9) + '" fill="' + or + '" opacity=".85"/>';
+  }
+  if (e.extra === "festin") {
+    // Cuisse de dinde : dorée, assombrie si la robe est claire.
+    const dinde = visibleSur(robe, ["#c98a4b", "#7a4a1a", "#e8b878"], 2.2);
+    const os = visibleSur(dinde, ["#fffaf0", "#2a2a35"], 2.2);
+    s += '<path d="M100 106 q14 -8 22 2 q7 9 -3 15 q-12 7 -20 -3 q-5 -9 1 -14z" fill="' + dinde + '"/>';
+    s += '<path d="M120 106 l8 -5 M122 111 l9 -3" stroke="' + os + '" stroke-width="3.4" stroke-linecap="round"/>';
+  }
+  if (e.extra === "houx") {
+    // Feuilles de houx : vert adapte (invisible sur une robe verte sinon).
+    const h1 = visibleSur(robe, ["#2e7d32", "#0b3d1c", "#7ed957"], 2.2);
+    const h2 = visibleSur(robe, ["#388e3c", "#124a24", "#9be36b"], 2.2);
+    const baie = visibleSur(robe, ["#e04b4b", "#8b0000", "#ff9eb5"], 2.2);
+    s += '<path d="M100 100 q14 -9 22 0 q-9 12 -22 0z" fill="' + h1 + '"/>';
+    s += '<path d="M112 112 q14 -9 22 0 q-9 12 -22 0z" fill="' + h2 + '"/>';
+    s += '<circle cx="112" cy="104" r="3.2" fill="' + baie + '"/>';
+    s += '<circle cx="118" cy="112" r="3.2" fill="' + baie + '"/>';
+    s += '<circle cx="106" cy="110" r="2.6" fill="' + baie + '"/>';
+  }
+  if (e.extra === "bois") {
+    // Bois de renne : bruns, clairs si la robe est sombre.
+    const bois = visibleSur(robe, ["#8b6b4a", "#3a2a1a", "#d8b48a"], 2.2);
+    s += '<path d="M36 40 q-9 -13 0 -20 M36 40 q-2 -15 7 -18 M36 40 q-13 -6 -15 -14" stroke="' + bois + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M104 40 q9 -13 0 -20 M104 40 q2 -15 -7 -18 M104 40 q13 -6 15 -14" stroke="' + bois + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+  }
+  if (e.extra === "boule") {
+    // Boule de Noël : bleu adapte (invisible sur une robe bleue sinon).
+    const b = visibleSur(robe, ["#4dabf7", "#0b3d5c", "#a8d8ff"], 2.2);
+    const att = visibleSur(robe, ["#d4a017", "#6b4f00", "#fff4e6"], 2.0);
+    s += '<rect x="111" y="72" width="6" height="6" rx="2" fill="' + att + '"/>';
+    s += '<circle cx="114" cy="96" r="17" fill="' + b + '"/>';
+    s += '<path d="M104 88 q10 -6 20 0" stroke="' + visibleSur(b, ["#ffffff", "#2a2a35"], 1.8) + '" stroke-width="2.6" fill="none" opacity=".65"/>';
+    s += '<circle cx="108" cy="90" r="3" fill="' + visibleSur(b, ["#ffffff", "#2a2a35"], 1.8) + '" opacity=".6"/>';
+  }
+  if (e.extra === "boutons") {
+    // Boutons de pain d'épice : bruns adaptes.
+    const btn = visibleSur(robe, ["#8b5a2b", "#3a2a1a", "#d8b48a"], 2.2);
+    s += '<circle cx="56" cy="122" r="3.4" fill="' + btn + '"/>';
+    s += '<circle cx="70" cy="128" r="3.4" fill="' + btn + '"/>';
+    s += '<circle cx="84" cy="122" r="3.4" fill="' + btn + '"/>';
   }
 
   return s;
